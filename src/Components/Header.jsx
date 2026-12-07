@@ -15,10 +15,10 @@ function Header() {
     return (
         <header className="fixed top-0 left-0 z-50 w-full bg-(--brand-background) px-4 py-4 sm:px-6 sm:py-5 lg:px-10 backdrop-blur-md ">
             <div className="max-w-[1120px] m-auto flex flex-row gap-4 max-md:items-center">
-                <div className="w-1/3 max-md:w-full max-md:flex max-md:flex-col">
+                <a href="#top" className="w-1/3 max-md:w-full max-md:flex max-md:flex-col">
                     <div className="text-(--text-light) font-bold text-2xl tracking-[0.02em]">Mariam's Shine</div>
                     <div className="text-(--text-muted) text-sm">მარიამს შაინი</div>
-                </div>
+                </a>
                 <div className="w-2/3 flex justify-end items-center gap-x-4 gap-y-2 text-(--text-muted) max-md:hidden">
                     <div className="py-1 hover:text-(--text-light) transition-all duration-200 ease-in-out">
                         <a href="#collection">{t("collection")}</a>
@@ -31,6 +31,7 @@ function Header() {
                     </div>
                     <button
                         type="button"
+                        hidden={true}
                         onClick={toggleLanguage}
                         aria-label={t("switch_language")}
                         className="border border-(--text-muted) px-3 py-1 text-sm hover:border-(--text-light) hover:text-(--text-light) transition-colors"
@@ -60,6 +61,7 @@ function Header() {
                     <a href="#how-to-order" onClick={closeMenu} className="hover:text-(--text-light)">{t("how_to_order")}</a>
                     <a href="#contact" onClick={closeMenu} className="hover:text-(--text-light)">{t("contact")}</a>
                     <button
+                        hidden={true}
                         type="button"
                         onClick={toggleLanguage}
                         aria-label={t("switch_language")}

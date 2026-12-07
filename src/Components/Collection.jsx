@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Card from "./Card.jsx";
+import ItemsPerPageSelect from "./ItemsPerPageSelect.jsx";
 
 function Collection() {
     const [items, setItems] = useState([]);
@@ -8,6 +9,7 @@ function Collection() {
     const [showDetails, setShowDetails] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(5);
+    const [searchTerm, setSearchTerm] = useState("");
     
     useEffect(() => {
         fetch(`${import.meta.env.BASE_URL}Items.json`)
@@ -25,8 +27,12 @@ function Collection() {
             });
     }, []);
     const collectionItems = Array.isArray(items.items) ? items.items : [];
-    const totalPages = Math.ceil(collectionItems.length / itemsPerPage);
-    const paginatedItems = collectionItems.slice(
+    const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
+    const filteredItems = collectionItems.filter((item) =>
+        item.name_ge?.toLocaleLowerCase().includes(normalizedSearchTerm)
+    );
+    const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+    const paginatedItems = filteredItems.slice(
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
@@ -36,26 +42,33 @@ function Collection() {
                 <h1>კოლექცია</h1>
             </div>
             <div className="mb-5">
-                <label className="flex flex-wrap items-center gap-2">
-                    <span>პროდუქტების რაოდენობა:</span>
-                    <select
-                        value={itemsPerPage}
-                        onChange={(event) => {
+                <input
+                    type="search"
+                    value={searchTerm}
+                    onChange={(event) => {
+                        setSearchTerm(event.target.value);
+                        setCurrentPage(1);
+                    }}
+                    placeholder="მოძებნე კოლექციაში..."
+                    aria-label="მოძებნე კოლექციაში"
+                    className="w-full max-w-sm rounded-lg border border-(--line-color-light) bg-(--card-surface) px-3 py-2 text-(--text-light) placeholder:text-(--text-muted)"
+                />
+            </div>
+            <div className="mb-5">
+                <ItemsPerPageSelect
+                    value={itemsPerPage}
+                    onChange={(event) => {
                             setItemsPerPage(Number(event.target.value));
                             setCurrentPage(1);
-                        }}
-                        className="rounded-lg border border-(--line-color-light) bg-(--card-surface) px-3 py-2"
-                    >
-                        {[5, 10, 15, 20].map((count) => (
-                            <option key={count} value={count}>{count}</option>
-                        ))}
-                    </select>
-                </label>
+                        }
+                    }
+                />
             </div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] place-items-center gap-4">
                 {
                     loading ? <p>Loading...</p> : 
                     error ? <p>{error}</p> : 
+                    filteredItems.length === 0 ? <p>შესაბამისი პროდუქტი ვერ მოიძებნა.</p> :
                     paginatedItems.map((item) => (
                         <Card key={item.id} item={item} showDetails={showDetails} setShowDetails={setShowDetails} />
                     ))
